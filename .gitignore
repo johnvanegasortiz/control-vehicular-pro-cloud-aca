@@ -1,0 +1,31 @@
+﻿# Dependencias
+node_modules/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Compilacion
+dist/
+build/
+coverage/
+
+# Servicios Cloud
+.vercel/
+.firebase/
+firebase-debug.log*
+
+# Credenciales
+*serviceAccount*.json
+*.pem
+*.key
+
+# Archivos temporales
+*.log
+.DS_Store
+Thumbs.db
+
+# Configuracion local
+.vscode/
+.idea/
