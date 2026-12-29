@@ -47,10 +47,55 @@ function getJwtSecret(): string {
     return value;
 }
 
+function getOptionalPort(name: string, defaultValue: number): number {
+    const value = process.env[name];
+
+    if (!value || value.trim() === '') {
+        return defaultValue;
+    }
+
+    const parsed = Number(value);
+
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
+        throw new Error(`Puerto invalido: ${name}`);
+    }
+
+    return parsed;
+}
+
+function getCorsOrigins(name: string): string[] {
+    const raw = getRequiredEnv(name);
+    const origins = raw
+        .split(',')
+        .map((item) => item.trim().replace(/\/+$/, ''))
+        .filter((item) => item.length > 0);
+
+    if (origins.length === 0) {
+        throw new Error(`Debe configurar al menos un origen en ${name}`);
+    }
+
+    for (const origin of origins) {
+        if (origin === '*') {
+            throw new Error(`No se permite comodin (*) en ${name}`);
+        }
+        let parsed: URL;
+        try {
+            parsed = new URL(origin);
+        } catch {
+            throw new Error(`Origen CORS invalido en ${name}: ${origin}`);
+        }
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            throw new Error(`Protocolo CORS no permitido en ${name}: ${origin}`);
+        }
+    }
+
+    return origins;
+}
+
 export const env = {
     nodeEnv: getRequiredEnv('NODE_ENV'),
 
-    port: getPort('PORT'),
+    port: getOptionalPort('PORT', 3000),
 
     database: {
         host: getRequiredEnv('DB_HOST'),
@@ -62,7 +107,7 @@ export const env = {
         schema: getRequiredEnv('DB_SCHEMA')
     },
 
-    corsOrigin: getRequiredEnv('CORS_ORIGIN'),
+    corsOrigins: getCorsOrigins('CORS_ORIGIN'),
 
     jwt: {
         secret: getJwtSecret(),

@@ -1,9 +1,15 @@
 import type { ApiErrorResponse } from '../types/api';
 
-const DEFAULT_API_URL = 'http://127.0.0.1:3000/api';
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+
+if (!configuredApiUrl && import.meta.env.PROD) {
+  throw new Error(
+    'VITE_API_URL no está configurada para el entorno de producción.'
+  );
+}
 
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_URL?.trim() || DEFAULT_API_URL
+  configuredApiUrl || 'http://127.0.0.1:3000/api'
 ).replace(/\/+$/, '');
 
 // Token JWT almacenado principalmente en memoria

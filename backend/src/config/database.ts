@@ -1,13 +1,19 @@
 
 import { Pool } from 'pg';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { env } from './env';
 
-const certificatePath = resolve(
+const relativeCertificatePath = resolve(
     __dirname,
     '../../certs/prod-ca-2021.crt'
 );
+
+const certificatePath = existsSync(relativeCertificatePath)
+    ? relativeCertificatePath
+    : resolve(process.cwd(), 'certs/prod-ca-2021.crt');
+
+const isServerless = Boolean(process.env.VERCEL);
 
 export const pool = new Pool({
     host: env.database.host,
@@ -23,9 +29,10 @@ export const pool = new Pool({
         }
         : false,
 
-    max: 5,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 10000
+    max: isServerless ? 2 : 5,
+    idleTimeoutMillis: isServerless ? 10000 : 30000,
+    connectionTimeoutMillis: 10000,
+    allowExitOnIdle: isServerless
 });
 
 pool.on('error', () => {
