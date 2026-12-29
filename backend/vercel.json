@@ -3,14 +3,14 @@
   "buildCommand": "npm run build",
   "outputDirectory": "",
   "functions": {
-    "api/index.js": {
-      "includeFiles": "{dist/**,certs/**}"
+    "api/index.ts": {
+      "includeFiles": "certs/**"
     }
   },
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/api/index.js"
+      "destination": "/api/index"
     }
   ]
 }

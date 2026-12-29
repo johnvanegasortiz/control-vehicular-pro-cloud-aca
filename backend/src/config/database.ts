@@ -4,14 +4,26 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { env } from './env';
 
-const relativeCertificatePath = resolve(
-    __dirname,
-    '../../certs/prod-ca-2021.crt'
-);
+function resolveSupabaseCertificate(): string {
+    const candidates = [
+        resolve(__dirname, '../../certs/prod-ca-2021.crt'),
+        resolve(__dirname, '../certs/prod-ca-2021.crt'),
+        resolve(process.cwd(), 'certs/prod-ca-2021.crt'),
+        resolve(process.cwd(), 'backend/certs/prod-ca-2021.crt')
+    ];
 
-const certificatePath = existsSync(relativeCertificatePath)
-    ? relativeCertificatePath
-    : resolve(process.cwd(), 'certs/prod-ca-2021.crt');
+    const certificatePath = candidates.find((candidate) =>
+        existsSync(candidate)
+    );
+
+    if (!certificatePath) {
+        throw new Error(
+            'Certificado TLS de Supabase no encontrado (certs/prod-ca-2021.crt).'
+        );
+    }
+
+    return readFileSync(certificatePath, 'utf8');
+}
 
 const isServerless = Boolean(process.env.VERCEL);
 
@@ -24,7 +36,7 @@ export const pool = new Pool({
 
     ssl: env.database.ssl
         ? {
-            ca: readFileSync(certificatePath, 'utf8'),
+            ca: resolveSupabaseCertificate(),
             rejectUnauthorized: true
         }
         : false,
