@@ -7,6 +7,13 @@ import morgan from 'morgan';
 import { env } from './config/env';
 import { testConnection } from './config/database';
 
+import { errorHandler } from './middlewares/error.middleware';
+import { notFoundHandler } from './middlewares/notFound.middleware';
+
+import authRouter from './routes/auth.routes';
+import vehicleRouter from './routes/vehicle.routes';
+import maintenanceRouter from './routes/maintenance.routes';
+
 const app = express();
 
 // Seguridad
@@ -59,6 +66,21 @@ app.get('/api/health', async (_req, res) => {
     }
 });
 
+// Rutas de autenticacion
+app.use('/api/auth', authRouter);
+
+// Rutas de vehiculos
+app.use('/api/vehiculos', vehicleRouter);
+
+// Rutas de mantenimientos
+app.use('/api/mantenimientos', maintenanceRouter);
+
+// Middleware de rutas inexistentes
+app.use(notFoundHandler);
+
+// Middleware centralizado de errores
+app.use(errorHandler);
+
 // Iniciar servidor local
 app.listen(env.port, '127.0.0.1', () => {
     console.log('========================================');
@@ -69,4 +91,3 @@ app.listen(env.port, '127.0.0.1', () => {
     console.log(`Servidor: http://localhost:${env.port}`);
     console.log('========================================');
 });
-

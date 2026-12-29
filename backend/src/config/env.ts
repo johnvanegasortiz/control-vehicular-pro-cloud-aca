@@ -35,8 +35,21 @@ function getBoolean(name: string): boolean {
     return value === 'true';
 }
 
+function getJwtSecret(): string {
+    const value = getRequiredEnv('JWT_SECRET');
+
+    if (!/^[a-f0-9]{64}$/i.test(value)) {
+        throw new Error(
+            'JWT_SECRET debe contener 64 caracteres hexadecimales'
+        );
+    }
+
+    return value;
+}
+
 export const env = {
     nodeEnv: getRequiredEnv('NODE_ENV'),
+
     port: getPort('PORT'),
 
     database: {
@@ -49,5 +62,13 @@ export const env = {
         schema: getRequiredEnv('DB_SCHEMA')
     },
 
-    corsOrigin: getRequiredEnv('CORS_ORIGIN')
+    corsOrigin: getRequiredEnv('CORS_ORIGIN'),
+
+    jwt: {
+        secret: getJwtSecret(),
+        expiresIn: 3600,
+        algorithm: 'HS256' as const,
+        issuer: 'control-vehicular-pro-cloud-aca',
+        audience: 'control-vehicular-pro-frontend'
+    }
 };
